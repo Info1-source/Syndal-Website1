@@ -141,7 +141,7 @@ function syndal_followup_email($entry){
           . "For the enrolment form, it helps to have your child's birth certificate and Immunisation History Statement ready to attach. "
           . "Enrolment needs to be completed before orientation: three free 1-hour sessions with your child before their first day. "
           . "Please make sure your Child Care Subsidy is set up in myGov before your child starts.\n\n"
-          . "New enrolments currently receive \$50 off the first gap fee (terms: syndalchildcare.com/fees/).\n\n"
+          . "Our full-day fee is \$155, including meals and nappies. You can estimate what you'll pay after Child Care Subsidy at syndalchildcare.com/fees/.\n\n"
           . "If you have any questions, just reply to this email or call us on (03) 9802 7453.\n\n"
           . "Kind regards,\nSyndal Childcare & ELC\n";
     return [$subject, $body];

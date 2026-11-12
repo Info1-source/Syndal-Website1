@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Syndal Ads Landing
- * Description: Google Ads landing-page support — search-matched headlines on /visit-syndal/?kw=…, the $50 first-gap-fee offer on /fees/, /kinder/ and /visit-syndal/, the SYNDAL CHILDCARE site icon, and Google Ads click tracking on the Book a Tour form. Deployed with WP Pusher.
- * Version: 1.0.19
+ * Description: Google Ads landing-page support — search-matched headlines on /visit-syndal/?kw=…, the fees and before/after kinder care cards on /fees/ and /kinder/, the SYNDAL CHILDCARE site icon, and Google Ads click tracking on the Book a Tour form. Deployed with WP Pusher.
+ * Version: 1.0.20
  * Author: Syndal Childcare & ELC
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -56,7 +56,7 @@ add_filter('the_content', function($content){
     $kw  = sanitize_key(wp_unslash($_GET['kw']));
     if (!isset($map[$kw])) { return $content; }
     [$h1, $lead] = $map[$kw];
-    $h1 .= '<span class="syn-ads-h1-offer">Enrol now and get $50 off your first gap fee.</span>';
+    $h1 .= '<span class="syn-ads-h1-offer">Full day $155, with meals and nappies included.</span>';
     $content = preg_replace_callback('#(<h1 id="syn-ads-title">).*?(</h1>)#s', function($m) use ($h1){ return $m[1] . $h1 . $m[2]; }, $content, 1);
     return preg_replace_callback('#(<p class="syn-ads-lead">).*?(</p>)#s', function($m) use ($lead){ return $m[1] . esc_html($lead) . $m[2]; }, $content, 1);
 }, 20);
@@ -69,35 +69,29 @@ add_action('init', function(){
     });
 }, 20);
 
-// $50 enrolment offer (Google requires an ad's offer to appear on its landing page). Deactivate the plugin to end it.
+// Fee cards on /fees/ and /kinder/. The $50 first-gap-fee offer was retired on 2026-11-13 (v1.0.20); these now state the price the ads show.
 function syndal_offer_terms(){
-    return '<p class="syn-offer-terms"><strong>$50 offer terms:</strong> $50 credit applies to the gap fee (the amount payable after Child Care Subsidy) on the first invoice after a new enrolment commences. One credit per enrolment (per child). New enrolments only; not available to children already enrolled. Not redeemable for cash or transferable. Syndal Childcare &amp; ELC may change or end this offer at any time; credits for enrolments already confirmed will be honoured.</p>';
+    return '<p class="syn-offer-terms">Fees shown are before Child Care Subsidy. What you pay depends on your CCS entitlement.</p>';
 }
 
-function syndal_offer_card($heading, $text, $button = true){
+function syndal_offer_card($heading, $text, $tag = 'Our fees', $button = true){
     $btn = $button ? '<a class="syn-offer-btn" href="' . esc_url(home_url('/visit-syndal/')) . '">Book a free tour</a>' : '';
-    return '<aside class="syn-offer" aria-label="New enrolment offer"><p class="syn-offer-tag">New families</p><h2 class="syn-offer-title">' . $heading . '</h2><p class="syn-offer-text">' . $text . '</p>' . $btn . syndal_offer_terms() . '</aside>';
+    return '<aside class="syn-offer" aria-label="' . esc_attr($tag) . '"><p class="syn-offer-tag">' . esc_html($tag) . '</p><h2 class="syn-offer-title">' . $heading . '</h2><p class="syn-offer-text">' . $text . '</p>' . $btn . syndal_offer_terms() . '</aside>';
 }
 
 add_filter('the_content', function($c){
     if (is_page('fees')) {
-        $card = syndal_offer_card('Enrol and get <span>$50 off</span> your first gap fee',
-            'Use the calculator to see your gap fee, then book a free tour. If Syndal feels right, $50 comes off your first gap fee.');
+        $card = syndal_offer_card('Full day <span>$155</span>, meals and nappies included',
+            'Use the calculator to estimate what you&rsquo;ll pay after Child Care Subsidy, then book a free tour.');
         $at = strpos($c, '<div class="wp-block-group syn-sec syn-included');
         return $at === false ? $card . $c : substr($c, 0, $at) . '<div class="syn-offer-wrap">' . $card . '</div>' . substr($c, $at);
     }
     if (is_page('kinder')) {
-        $card = syndal_offer_card('Joining long day care? Get <span>$50 off</span> your first gap fee',
-            'Free Sessional Kinder is already free. If your child joins our long day care, integrated kinder or before and after kinder care, $50 comes off your first gap fee.');
+        $card = syndal_offer_card('Need longer days? Add before and after kinder care',
+            'Free Sessional Kinder runs Mon &amp; Wed 8:30am–4:00pm in school terms, lunch included. Pre-booked before-kinder care (7:00–8:30am) is $23.25 and after-kinder care (4:00–6:00pm) is $31.00. Child Care Subsidy applies to both.',
+            'Kinder families');
         $at = strpos($c, '<div class="wp-block-group syn-sec syn-sessional');
         return $at === false ? $card . $c : substr($c, 0, $at) . '<div class="syn-offer-wrap syn-offer-wrap-kinder">' . $card . '</div>' . substr($c, $at);
-    }
-    if (is_page('visit-syndal') && strpos($c, '$50') === false) {   // live page already has it; this keeps local in step
-        $strip = '<p class="syn-offer-strip">Enrol at Syndal and get <strong>$50 off your first gap fee</strong>. Book a free tour, meet our educators, and if Syndal feels right, $50 comes off your first gap fee.</p>';
-        $h = '<h2 id="syn-booking-title">Book a tour</h2>';
-        if (($at = strpos($c, $h)) !== false) { $c = substr_replace($c, $h . $strip, $at, strlen($h)); }
-        $pv = '<p class="syn-ads-privacy">';
-        if (($at = strpos($c, $pv)) !== false) { $c = substr_replace($c, syndal_offer_terms() . $pv, $at, strlen($pv)); }
     }
     return $c;
 }, 20);
