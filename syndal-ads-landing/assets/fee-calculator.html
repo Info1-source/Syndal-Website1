@@ -75,14 +75,14 @@
       if(b||a){
         $('scBigLbl').textContent='Your estimated extra care gap per week';
         $('scDay').textContent=money(gap/2);
-        $('scFull').textContent='Kinder sessions (Mon & Wed 8:30–4:00) are free for eligible children';
+        $('scFull').textContent='Kinder sessions (two days a week, 8:30–4:00) are free for eligible children';
       } else {
         $('scBigLbl').textContent='Kinder sessions (8:30–4:00)';
         $('scDay').textContent='FREE';
         $('scFull').textContent='No fee for eligible children';
       }
       $('scGov').textContent=money(gov);
-      $('scNote').textContent='Free Sessional Kinder runs Monday & Wednesday during Victorian school terms. Before-kinder care is '+money(C.before.fee)+' and after-kinder care '+money(C.after.fee)+' per session (pre-booked), with CCS applied.';
+      $('scNote').textContent='Free Sessional Kinder runs on any two weekdays you choose during Victorian school terms. Before-kinder care is '+money(C.before.fee)+' and after-kinder care '+money(C.after.fee)+' per session (pre-booked), with CCS applied.';
     }
     $('scWeek').textContent=money(gap/2); $('scFn').textContent=money(gap);
   }
