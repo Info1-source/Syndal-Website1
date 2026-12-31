@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Syndal Ads Landing
  * Description: Google Ads landing-page support — search-matched headlines on /visit-syndal/?kw=…, the fees and before/after kinder care cards on /fees/ and /kinder/, the SYNDAL CHILDCARE site icon, and Google Ads click tracking on the Book a Tour form. Deployed with WP Pusher.
- * Version: 1.0.21
+ * Version: 1.0.22
  * Author: Syndal Childcare & ELC
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -39,7 +39,7 @@ if (!function_exists('syndal_landing_headlines')) { function syndal_landing_head
         'daycare-near-me' => ['Daycare near you<span class="syn-ads-h1-sub">Meals and nappies included.</span>',
             'Fresh meals cooked on site and nappies supplied, all in your fees. Open 7am–6pm weekdays in Mount Waverley.'],
         'early-learning-centre-near-me' => ['Early learning centre near you<span class="syn-ads-h1-sub">Rated 4.9 on Google by local families.</span>',
-            'Care and learning from 6 weeks to school age, with a school readiness program and kinder led by bachelor-qualified teachers.'],
+            'Care and learning from 6 weeks to school age, with a school readiness program and kinder led by a VIT-registered teacher.'],
         'long-day-care-near-me' => ['Long day care near you<span class="syn-ads-h1-sub">Open 7am to 6pm, 52 weeks a year.</span>',
             'An 11-hour day, 52 weeks a year, with four meals cooked on site and nappies included. Family-owned in Mount Waverley.'],
         'best-childcare-near-me' => ['The best childcare near you?<span class="syn-ads-h1-sub">Parents rate us 4.9 on Google.</span>',
@@ -50,13 +50,36 @@ if (!function_exists('syndal_landing_headlines')) { function syndal_landing_head
             'A family-owned centre at 6 Huxtable St, rated 4.9 on Google. Meals cooked on site, nappies included, open 7am–6pm weekdays.'],
     ];
 } }
+
+// Kinder ads (Google and Meta): same short page, kinder wording, no long day care price or nappies. Added 2026-12-31.
+if (!function_exists('syndal_landing_kinder')) { function syndal_landing_kinder(){
+    $lead = 'Choose any two weekdays, 8:30am–4:00pm in school terms, with lunch included. Places are limited each day. Led by a VIT-registered teacher in a small, family-owned centre.';
+    return [
+        'free-kinder-2027'            => ['Free Kinder 2027<span class="syn-ads-h1-sub">In Mount Waverley, free for eligible children.</span>', $lead],
+        'free-sessional-kinder'       => ['Free Sessional Kinder<span class="syn-ads-h1-sub">2027 places in Mount Waverley, free for eligible children.</span>', $lead],
+        'sessional-kindergarten'      => ['Sessional kindergarten 2027<span class="syn-ads-h1-sub">In Mount Waverley, free for eligible children.</span>', $lead],
+        'kindergarten-near-me'        => ['Kindergarten near you<span class="syn-ads-h1-sub">Free Sessional Kinder 2027 in Mount Waverley, for eligible children.</span>', $lead],
+        'kindergarten-mount-waverley' => ['Kindergarten in Mount Waverley<span class="syn-ads-h1-sub">Free Sessional Kinder 2027 for eligible children.</span>', $lead],
+        'kinder-long-day-care'        => ['Kinder and childcare in one place<span class="syn-ads-h1-sub">Funded kinder inside a full 7am–6pm day, all year.</span>',
+            'One drop-off, including school holidays. Led by a VIT-registered teacher, with meals cooked on site, in a small, family-owned centre in Mount Waverley.'],
+    ];
+} }
 add_filter('the_content', function($content){
     if (!is_page('visit-syndal') || empty($_GET['kw']) || !is_string($_GET['kw'])) { return $content; }
-    $map = syndal_landing_headlines();
+    $kinder = syndal_landing_kinder();
+    $map = syndal_landing_headlines() + $kinder;
     $kw  = sanitize_key(wp_unslash($_GET['kw']));
     if (!isset($map[$kw])) { return $content; }
     [$h1, $lead] = $map[$kw];
-    $h1 .= '<span class="syn-ads-h1-offer">Full day $155, with meals and nappies included.</span>';
+    if (isset($kinder[$kw])) {
+        $box = $kw === 'kinder-long-day-care'
+            ? '<strong>Funded kinder in long day care, 7am–6pm, with meals included.</strong><br>Child Care Subsidy and the Free Kinder offset may reduce your gap fee. Book a free tour and ask us what applies to you.'
+            : '<strong>Free Sessional Kinder 2027: any two weekdays, lunch included.</strong><br>Need longer days? Before and after kinder care runs from 7am to 6pm for a fee. Book a free tour and meet our kinder teacher.';
+        $content = preg_replace_callback('#(<p class="syn-ads-offer"[^>]*>).*?(</p>)#s', function($m) use ($box){ return $m[1] . $box . $m[2]; }, $content, 1);
+        $content = str_replace('<li>6 weeks to school age</li>', '<li>3 and 4-year-old kinder</li>', $content);
+    } else {
+        $h1 .= '<span class="syn-ads-h1-offer">Full day $155, with meals and nappies included.</span>';
+    }
     $content = preg_replace_callback('#(<h1 id="syn-ads-title">).*?(</h1>)#s', function($m) use ($h1){ return $m[1] . $h1 . $m[2]; }, $content, 1);
     return preg_replace_callback('#(<p class="syn-ads-lead">).*?(</p>)#s', function($m) use ($lead){ return $m[1] . esc_html($lead) . $m[2]; }, $content, 1);
 }, 20);
@@ -119,3 +142,11 @@ add_action('wp_head', function(){
 @media(max-width:781px){.syn-offer{padding:22px 20px;border-radius:18px}.syn-offer-text{font-size:16px}}
 </style>';
 });
+
+// Count taps on Xplor's registration and waitlist links, which leave our site (phone taps are already counted). Added 2026-12-31.
+add_action('wp_footer', function(){
+    if (is_admin()) { return; }
+    ?>
+<script id="syndal-register-click">document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="myxplor.com/enrollment"]');if(a&&typeof window.gtag==='function')window.gtag('event','register_click',{link_text:(a.textContent||'').trim().slice(0,40),transport_type:'beacon'})},true);</script>
+    <?php
+}, 6);

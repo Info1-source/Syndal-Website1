@@ -12,3 +12,6 @@ Facts in the copy come from the site and the ads agent's offer.facts. Australian
   and landing page kept in a 90-day first-party cookie (syn_ads). Eight hidden fields are added to Book a Tour
   (form 2) at runtime (IDs 900-907, found by parameter name; nothing saved to the form in the database), filled
   from the cookie, and shown to staff as an "Ad source" block in the staff notification. Visitor emails unchanged.
+- Kinder ads (v1.0.22): /visit-syndal/?kw=free-kinder-2027, free-sessional-kinder, sessional-kindergarten, kindergarten-near-me,
+  kindergarten-mount-waverley and kinder-long-day-care show kinder wording in the headline, intro and offer box, without the
+  long day care price or nappies. Taps on Xplor's registration links send the Analytics event "register_click".
