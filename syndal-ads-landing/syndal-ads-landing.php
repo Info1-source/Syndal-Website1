@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Syndal Ads Landing
  * Description: Google Ads landing-page support — search-matched headlines on /visit-syndal/?kw=…, the fees and before/after kinder care cards on /fees/ and /kinder/, the SYNDAL CHILDCARE site icon, and Google Ads click tracking on the Book a Tour form. Deployed with WP Pusher.
- * Version: 1.0.20
+ * Version: 1.0.21
  * Author: Syndal Childcare & ELC
  * Requires at least: 6.0
  * Requires PHP: 7.4
@@ -88,7 +88,7 @@ add_filter('the_content', function($c){
     }
     if (is_page('kinder')) {
         $card = syndal_offer_card('Need longer days? Add before and after kinder care',
-            'Free Sessional Kinder runs Mon &amp; Wed 8:30am–4:00pm in school terms, lunch included. Pre-booked before-kinder care (7:00–8:30am) is $23.25 and after-kinder care (4:00–6:00pm) is $31.00. Child Care Subsidy applies to both.',
+            'Free Sessional Kinder runs 8:30am–4:00pm on any two weekdays you choose, in school terms, lunch included. Places are limited each day. Pre-booked before-kinder care (7:00–8:30am) is $23.25 and after-kinder care (4:00–6:00pm) is $31.00. Child Care Subsidy may apply to both.',
             'Kinder families');
         $at = strpos($c, '<div class="wp-block-group syn-sec syn-sessional');
         return $at === false ? $card . $c : substr($c, 0, $at) . '<div class="syn-offer-wrap syn-offer-wrap-kinder">' . $card . '</div>' . substr($c, $at);

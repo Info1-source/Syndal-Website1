@@ -3,13 +3,15 @@
  * Book a Tour form (Gravity Forms form 2) wording fixes, kept in code so they deploy with WP Pusher.
  *  - Tour time (field 11): each choice's saved value = the label parents see, so entries and the
  *    staff email show the start time "2:30 pm" instead of "14:30 - 15:00".
- *  - How did you hear about us? (field 12): placeholder "Please select" (still optional).
+ *  - How did you hear about us? (field 12): placeholder "Please select", required, plus a
+ *    "ChatGPT or other AI" choice so enquiries that come from AI answers can be counted (v1.0.21).
  */
 if (!defined('ABSPATH')) { exit; }
 
 const SYNDAL_TOUR_FORM       = 2;
 const SYNDAL_TOUR_TIME_FIELD = 11;
 const SYNDAL_TOUR_HEAR_FIELD = 12;
+const SYNDAL_TOUR_AI_CHOICE  = 'ChatGPT or other AI';
 
 add_filter('gform_form_post_get_meta_' . SYNDAL_TOUR_FORM, function($form){
     // Leave the form editor alone so saving there never writes these changes to the database.
@@ -37,8 +39,17 @@ add_filter('gform_form_post_get_meta_' . SYNDAL_TOUR_FORM, function($form){
             $field->choices = $choices;
         }
 
-        if ($id === SYNDAL_TOUR_HEAR_FIELD && is_string($field->placeholder)) {
-            $field->placeholder = trim(str_ireplace('(optional)', '', $field->placeholder));
+        if ($id === SYNDAL_TOUR_HEAR_FIELD) {
+            if (is_string($field->placeholder)) {
+                $field->placeholder = trim(str_ireplace('(optional)', '', $field->placeholder));
+            }
+            $field->isRequired = true;
+            if (is_array($field->choices) && !in_array(SYNDAL_TOUR_AI_CHOICE, array_column($field->choices, 'value'), true)) {
+                // After Google search and Google Maps.
+                $choices = array_values($field->choices);
+                array_splice($choices, 2, 0, [['text' => SYNDAL_TOUR_AI_CHOICE, 'value' => SYNDAL_TOUR_AI_CHOICE, 'isSelected' => false, 'price' => '']]);
+                $field->choices = $choices;
+            }
         }
     }
     return syndal_tour_add_child_field($form);
